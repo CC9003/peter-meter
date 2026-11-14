@@ -264,10 +264,6 @@ fn client_command(provider: Provider, work: &Path) -> Result<Command, String> {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .kill_on_drop(true);
-    if provider == Provider::Antigravity {
-        // agy's background updater runs `agy --version` in a new console, which flashes a window.
-        command.env("AGY_CLI_DISABLE_AUTO_UPDATE", "1");
-    }
     #[cfg(windows)]
     command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW: never flash helper consoles.
     Ok(command)
@@ -354,16 +350,36 @@ pub async fn collect(provider: Provider, work: &Path) -> Result<Snapshot, String
             parse_claude(&client_json(command).await?, Utc::now().timestamp())
         }
         Provider::Antigravity => {
-            let mut command = client_command(provider, work)?;
-            command.args([
+            let args = [
                 "-p",
                 "/usage",
                 "--output-format",
                 "json",
                 "--print-timeout",
                 "20s",
-            ]);
-            parse_antigravity(&client_json(command).await?, Utc::now().timestamp())
+            ];
+            // CREATE_NO_WINDOW only covers our direct child. agy's updater can
+            // create consoles of its own, so give the whole family a private desktop.
+            #[cfg(windows)]
+            let payload = {
+                let bytes = crate::windows_client::output(
+                    &executable(provider)?,
+                    &args,
+                    work,
+                    MAX_OUTPUT,
+                    CLIENT_TIMEOUT,
+                )
+                .await?;
+                serde_json::from_slice(&bytes)
+                    .map_err(|_| "Expected a JSON usage report. Check client version/sign-in.")?
+            };
+            #[cfg(not(windows))]
+            let payload = {
+                let mut command = client_command(provider, work)?;
+                command.args(args);
+                client_json(command).await?
+            };
+            parse_antigravity(&payload, Utc::now().timestamp())
         }
     }
 }

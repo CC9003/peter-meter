@@ -1,6 +1,8 @@
 mod collectors;
 mod model;
 mod settings;
+#[cfg(windows)]
+mod windows_client;
 
 use chrono::Utc;
 use model::{retry_delay, Provider, ProviderState};
