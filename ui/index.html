@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Peter Meter</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main id="app" class="pm-window ember" aria-label="Subscription usage limits, percentages remaining">
+    <header class="pm-titlebar" id="titlebar">
+      <span class="brand-mark" aria-hidden="true"><b></b><b></b><b></b></span>
+      <span class="pm-wordmark">peter meter</span>
+      <span id="window-status" role="status"></span>
+      <div class="chrome-actions">
+        <button id="settings" aria-label="Settings" title="Settings"><span class="settings-icon" aria-hidden="true"></span></button>
+        <button id="pin" aria-label="Keep window on top" aria-pressed="false" title="Always on top"><span class="pin-icon" aria-hidden="true"></span></button>
+        <button id="minimize" aria-label="Minimize" title="Minimize">−</button>
+        <button id="close" aria-label="Close Peter Meter" title="Close">×</button>
+      </div>
+    </header>
+    <div id="providers" class="pm-content"></div>
+    <p id="empty-state" hidden>No limits selected. Choose limits in settings.</p>
+    <div class="resize-edge north" data-edge="North" aria-hidden="true"></div>
+    <div class="resize-edge south" data-edge="South" aria-hidden="true"></div>
+    <div class="resize-edge east" data-edge="East" aria-hidden="true"></div>
+    <div class="resize-edge west" data-edge="West" aria-hidden="true"></div>
+    <div class="resize-edge north-east" data-edge="NorthEast" aria-hidden="true"></div>
+    <div class="resize-edge north-west" data-edge="NorthWest" aria-hidden="true"></div>
+    <div class="resize-edge south-east" data-edge="SouthEast" aria-hidden="true"></div>
+    <div class="resize-edge south-west" data-edge="SouthWest" aria-hidden="true"></div>
+  </main>
+</body>
+</html>

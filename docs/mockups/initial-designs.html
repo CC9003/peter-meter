@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peter Meter — three design studies</title>
+<style>
+:root { color-scheme:dark; --pm-bg:#120a06; --pm-surface:#170f0d; --pm-raised:#1b110d; --pm-track:#30221b; --pm-line:#392a22; --pm-text:#c1a288; --pm-muted:#a58b74; --pm-copper:#d2662f; --pm-olive:#878318; --pm-gold:#c99556; }
+* { box-sizing:border-box; }
+html,body { margin:0; background:transparent; }
+body { color:var(--foreground,#c1a288); font-family:var(--font-sans,"Segoe UI",sans-serif); }
+button { font:inherit; }
+#pm-studies { display:grid; gap:30px; padding:0; }
+#pm-studies .study { min-width:0; }
+#pm-studies .study-heading { display:flex; align-items:baseline; gap:12px; margin:0 0 7px; font-size:16px; font-weight:500; }
+#pm-studies .study-heading span { font-size:12px; color:var(--muted-foreground,#a58b74); font-weight:400; }
+#pm-studies .study-controls { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:10px; }
+#pm-studies .size-button { background:transparent; border:1px solid var(--border,#392a22); color:inherit; border-radius:5px; padding:4px 9px; font-size:12px; }
+#pm-studies .size-button[aria-pressed="true"] { background:var(--secondary,#30221b); }
+#pm-studies .size-readout { margin-left:auto; font:11px "Cascadia Mono",Consolas,monospace; color:var(--muted-foreground,#a58b74); }
+#pm-studies .stage { display:grid; justify-items:center; align-items:start; padding:16px 0 20px; background-image:radial-gradient(var(--border,#392a22) .6px,transparent .6px); background-size:14px 14px; }
+#pm-studies .study-note { font-size:12px; color:var(--muted-foreground,#a58b74); line-height:1.5; margin-top:8px; }
+#pm-studies .pm-window { width:500px; max-width:100%; height:300px; min-width:min(300px,100%); min-height:240px; max-height:460px; resize:both; overflow:hidden; background:var(--pm-bg); border:1px solid var(--pm-line); border-radius:12px; color:var(--pm-text); font:12px/1.25 "Segoe UI Variable Text","Segoe UI",sans-serif; box-shadow:0 8px 24px #120a0638; container-type:size; display:flex; flex-direction:column; }
+#pm-studies .pm-window button { color:var(--pm-muted); background:transparent; border:0; padding:0; width:25px; height:24px; display:inline-grid; place-items:center; border-radius:4px; font:16px/1 "Segoe UI",sans-serif; }
+#pm-studies .pm-window button:hover { color:var(--pm-text); background:var(--pm-track); }
+#pm-studies .pm-window button:focus-visible { outline:1px solid var(--pm-gold); outline-offset:-2px; }
+#pm-studies .pm-titlebar { height:33px; flex-shrink:0; display:flex; align-items:center; padding:0 12px 0 15px; gap:8px; border-bottom:1px solid var(--pm-line); user-select:none; }
+#pm-studies .pm-wordmark { font-size:12px; font-weight:500; letter-spacing:.02em; }
+#pm-studies .brand-mark { display:flex; align-items:end; gap:2px; height:12px; margin-right:2px; }
+#pm-studies .brand-mark b { width:3px; border-radius:1px; background:var(--pm-gold); height:6px; }
+#pm-studies .brand-mark b:nth-child(2) {height:12px;background:var(--pm-copper);}
+#pm-studies .brand-mark b:nth-child(3) {height:9px;background:var(--pm-olive);}
+#pm-studies .chrome-actions { margin-left:auto; display:flex; gap:1px; }
+#pm-studies .pm-footer { flex-shrink:0; min-height:23px; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 15px; color:var(--pm-muted); font-size:11px; }
+#pm-studies .pm-footer .right {display:flex;align-items:center;gap:8px;}
+#pm-studies .pm-footer button {width:18px;height:20px;font-size:15px;}
+#pm-studies .remaining { letter-spacing:.09em; font-size:10px; }
+#pm-studies .pm-content { flex:1; min-height:0; }
+#pm-studies .provider-name { font-weight:500; color:var(--pm-text); font-size:12px; }
+#pm-studies .plan { font-size:11px; color:var(--pm-muted); font-weight:400; }
+#pm-studies .provider-heading {display:flex;align-items:center;gap:7px;}
+#pm-studies .provider-heading .plan {margin-left:auto;}
+#pm-studies .claude {--meter-color:var(--pm-copper);}
+#pm-studies .codex {--meter-color:var(--pm-olive);}
+#pm-studies .antigravity {--meter-color:var(--pm-gold);}
+#pm-studies .provider-dot {width:5px;height:5px;border-radius:50%;background:var(--meter-color);display:inline-block;flex-shrink:0;}
+#pm-studies .short {display:none;}
+#pm-studies .num {font-variant-numeric:tabular-nums;}
+#pm-studies .reset-label {color:var(--pm-muted);font-size:11px;white-space:nowrap;}
+#pm-studies .bar {height:3px;background:var(--pm-track);border-radius:5px;overflow:hidden;}
+#pm-studies .bar i {display:block;height:100%;width:var(--value);background:var(--meter-color);border-radius:inherit;}
+/* Ember: three horizontal bands with quiet, paired measures. */
+#pm-studies .ember {min-width:min(320px,100%);}
+#pm-studies .ember .pm-content {display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:9px;padding:11px 15px 7px;}
+#pm-studies .ember .provider-block {min-height:0;display:flex;flex-direction:column;gap:6px;}
+#pm-studies .ember .metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;flex:1;align-content:center;}
+#pm-studies .ember .antigravity .metrics {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;}
+#pm-studies .ember .metric {min-width:0;display:grid;gap:5px;}
+#pm-studies .ember .metric-head {display:flex;align-items:baseline;justify-content:space-between;gap:3px;white-space:nowrap;}
+#pm-studies .ember .metric-label {font-size:11px;color:var(--pm-muted);}
+#pm-studies .ember .metric-value {font-size:21px;line-height:1;font-weight:500;letter-spacing:-.04em;}
+#pm-studies .ember .metric-value small {font-size:11px;font-weight:400;letter-spacing:0;margin-left:1px;}
+#pm-studies .ember .reset-prefix {opacity:.85;}
+/* Ledger: seven aligned lines; a deliberately more typographic instrument. */
+#pm-studies .ledger {height:280px;min-height:220px;min-width:min(280px,100%);border-radius:7px;font-family:"Cascadia Mono",Consolas,monospace;}
+#pm-studies .ledger .pm-titlebar {height:31px;background:var(--pm-surface);}
+#pm-studies .ledger .pm-wordmark {font-family:"Segoe UI",sans-serif;}
+#pm-studies .ledger .pm-content {padding:7px 14px 3px;}
+#pm-studies .ledger table {border-collapse:collapse;table-layout:fixed;width:100%;height:100%;font-size:11px;}
+#pm-studies .ledger th {font-size:10px;font-weight:400;letter-spacing:.06em;color:var(--pm-muted);text-align:left;height:20px;padding:0 3px 6px;}
+#pm-studies .ledger td {padding:3px;vertical-align:middle;white-space:nowrap;}
+#pm-studies .ledger td:first-child,#pm-studies .ledger th:first-child {padding-left:0;}
+#pm-studies .ledger .provider-cell {position:relative;vertical-align:top;padding-top:7px;white-space:normal;}
+#pm-studies .ledger .provider-cell .provider-name {font-family:"Segoe UI",sans-serif;font-size:12px;display:block;margin-left:10px;}
+#pm-studies .ledger .provider-cell .plan {display:block;margin-top:3px;margin-left:10px;font:11px "Segoe UI",sans-serif;}
+#pm-studies .ledger .provider-cell .provider-dot {position:absolute;left:0;top:12px;}
+#pm-studies .ledger tbody+tbody {border-top:1px solid var(--pm-line);}
+#pm-studies .ledger .ledger-value {font-size:13px;text-align:right;color:var(--pm-text);}
+#pm-studies .ledger .reset-cell {text-align:right;color:var(--pm-muted);font-size:11px;}
+#pm-studies .ledger .right-head {text-align:right;}
+#pm-studies .ledger .bar {height:7px;border-radius:0;mask-image:repeating-linear-gradient(to right,#000 0,#000 calc(10% - 2px),transparent calc(10% - 2px),transparent 10%);}
+#pm-studies .ledger .bar i {border-radius:0;}
+#pm-studies .ledger .pm-footer {font-family:"Segoe UI",sans-serif;border-top:1px solid var(--pm-line);min-height:24px;}
+#pm-studies .ledger col:nth-child(1){width:19%;} #pm-studies .ledger col:nth-child(2){width:24%;} #pm-studies .ledger col:nth-child(3){width:16%;} #pm-studies .ledger col:nth-child(4){width:12%;} #pm-studies .ledger col:nth-child(5){width:29%;}
+/* Halo: four gauges above, three below, separated by a single fine rule. */
+#pm-studies .halo {height:360px;min-height:280px;}
+#pm-studies .halo .pm-titlebar {border-bottom:0;}
+#pm-studies .halo .pm-content {padding:8px 17px 8px;display:grid;grid-template-rows:1fr 1fr;gap:13px;}
+#pm-studies .halo .upper {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px;min-height:0;}
+#pm-studies .halo .provider-block {display:flex;flex-direction:column;min-height:0;gap:9px;}
+#pm-studies .halo .metrics {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center;flex:1;gap:9px;}
+#pm-studies .halo .antigravity {border-top:1px solid var(--pm-line);padding-top:11px;}
+#pm-studies .halo .antigravity .metrics {grid-template-columns:repeat(3,minmax(0,1fr));}
+#pm-studies .halo .metric {display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+#pm-studies .halo .dial {width:64px;aspect-ratio:1;border-radius:50%;background:conic-gradient(from 220deg,var(--meter-color) 0 var(--angle),var(--pm-track) var(--angle) 280deg,transparent 280deg 360deg);position:relative;display:grid;place-items:center;flex-shrink:0;}
+#pm-studies .halo .dial::before {content:"";position:absolute;inset:4px;background:var(--pm-bg);border-radius:50%;}
+#pm-studies .halo .dial span {position:relative;font-size:22px;font-weight:500;letter-spacing:-.04em;transform:translateY(1px);}
+#pm-studies .halo .dial small {font-size:11px;font-weight:400;letter-spacing:0;}
+#pm-studies .halo .metric-label {font-size:11px;font-weight:500;white-space:nowrap;}
+#pm-studies .halo .reset-label {font-size:11px;}
+#pm-studies .halo .pm-footer {min-height:26px;}
+@container (min-width:580px) {
+ #pm-studies .ember .metric-value {font-size:28px;}
+ #pm-studies .ember .metric-label,#pm-studies .ember .provider-name {font-size:13px;}
+ #pm-studies .ember .reset-label {font-size:12px;}
+ #pm-studies .halo .dial {width:68px;}
+ #pm-studies .halo .dial span {font-size:27px;}
+ #pm-studies .halo .metric-label,#pm-studies .halo .provider-name {font-size:13px;}
+ #pm-studies .ledger table,#pm-studies .ledger .reset-cell {font-size:12px;}
+ #pm-studies .ledger .ledger-value {font-size:16px;}
+}
+@container (max-width:390px) {
+ #pm-studies .short {display:inline;} #pm-studies .long {display:none;}
+ #pm-studies .pm-titlebar {padding-left:11px;padding-right:7px;height:28px;}
+ #pm-studies .pm-footer {padding:0 10px;font-size:11px;min-height:21px;}
+ #pm-studies .ember .pm-content {padding:8px 10px 5px;gap:7px;}
+ #pm-studies .ember .metrics {gap:13px;}
+ #pm-studies .ember .antigravity .metrics {gap:8px;}
+ #pm-studies .ember .metric-value {font-size:17px;}
+ #pm-studies .ember .metric {gap:4px;}
+ #pm-studies .ember .reset-prefix {display:none;}
+ #pm-studies .ember .provider-block {gap:4px;}
+ #pm-studies .ember .plan {font-size:11px;}
+ #pm-studies .ledger .bar-col,#pm-studies .ledger .bar-cell {display:none;}
+ #pm-studies .ledger col:nth-child(1) {width:21%;} #pm-studies .ledger col:nth-child(2){width:29%;} #pm-studies .ledger col:nth-child(4){width:14%;} #pm-studies .ledger col:nth-child(5){width:36%;}
+ #pm-studies .ledger .pm-content {padding:4px 10px 2px;}
+ #pm-studies .ledger td {padding:2px;}
+ #pm-studies .ledger .provider-cell .plan {display:none;}
+ #pm-studies .ledger .provider-cell .provider-name {font-size:11px;}
+ #pm-studies .ledger .provider-cell .provider-dot {display:none;}
+ #pm-studies .ledger .provider-cell .provider-name {margin-left:0;}
+ #pm-studies .ledger .ledger-value {font-size:12px;}
+ #pm-studies .halo .pm-content {padding:5px 10px;gap:8px;}
+ #pm-studies .halo .upper {gap:13px;}
+ #pm-studies .halo .provider-heading {gap:5px;}
+ #pm-studies .halo .provider-heading .plan {display:none;}
+ #pm-studies .halo .provider-block {gap:5px;}
+ #pm-studies .halo .dial {width:42px;}
+ #pm-studies .halo .dial::before {inset:3px;}
+ #pm-studies .halo .dial span {font-size:17px;}
+ #pm-studies .halo .metric {gap:3px;}
+ #pm-studies .halo .antigravity {padding-top:7px;}
+}
+@container (max-height:255px) {
+ #pm-studies .ember .pm-content {gap:5px;padding-top:6px;}
+ #pm-studies .ember .provider-block {gap:3px;}
+ #pm-studies .ember .metric {gap:3px;}
+ #pm-studies .ember .metric-value {font-size:17px;}
+ #pm-studies .ember .provider-name {font-size:11px;}
+ #pm-studies .ledger .pm-titlebar {height:27px;}
+ #pm-studies .ledger .provider-cell {padding-top:4px;}
+ #pm-studies .ledger th {height:17px;padding-bottom:3px;}
+}
+@container (min-height:350px) {
+ #pm-studies .ember .pm-content {gap:15px;padding-top:16px;padding-bottom:12px;}
+ #pm-studies .ember .metric {gap:8px;}
+ #pm-studies .ember .bar {height:4px;}
+ #pm-studies .ledger table {height:100%;}
+}
+@container (min-height:390px) { #pm-studies .halo .pm-content {padding-top:14px;padding-bottom:13px;gap:18px;} }
+@media(max-width:430px) { #pm-studies .study-heading {align-items:start;flex-direction:column;gap:3px;} #pm-studies .stage{padding-top:12px;} #pm-studies .size-readout {width:100%;margin-top:3px;} }
+</style>
+</head>
+<body>
+<main id="pm-studies" aria-label="Three Peter Meter window design proposals">
+<section class="study" data-design="ember">
+ <h2 class="study-heading">Ember <span>Soft structure · 500 × 300</span></h2>
+ <div class="study-controls" aria-label="Ember preview size">
+  <button class="size-button" data-size="320,240" aria-pressed="false">Compact</button><button class="size-button" data-size="500,300" aria-pressed="true">Default</button><button class="size-button" data-size="640,400" aria-pressed="false">Roomy</button><output class="size-readout">500 × 300 px</output>
+ </div>
+ <div class="stage viz-dotted-background"><article class="pm-window ember" aria-label="Ember window mockup">
+  <header class="pm-titlebar"><span class="brand-mark" aria-hidden="true"><b></b><b></b><b></b></span><span class="pm-wordmark">peter meter</span><div class="chrome-actions"><button aria-label="Pin window, mockup only">⌖</button><button aria-label="Minimize, mockup only">−</button><button aria-label="Close, mockup only">×</button></div></header>
+  <div class="pm-content"></div>
+  <footer class="pm-footer"><span>All limits · % remaining</span><span class="right"><span>Checked 03:21</span><button aria-label="Refresh, mockup only">↻</button></span></footer>
+ </article></div>
+ <p class="study-note">Three quiet bands. The clearest provider grouping; bars stay easy to scan. At smaller sizes, labels shorten and spacing tightens.</p>
+</section>
+<section class="study" data-design="ledger">
+ <h2 class="study-heading">Ledger <span>Precise &amp; understated · 500 × 280</span></h2>
+ <div class="study-controls" aria-label="Ledger preview size">
+  <button class="size-button" data-size="280,220" aria-pressed="false">Compact</button><button class="size-button" data-size="500,280" aria-pressed="true">Default</button><button class="size-button" data-size="640,400" aria-pressed="false">Roomy</button><output class="size-readout">500 × 280 px</output>
+ </div>
+ <div class="stage viz-dotted-background"><article class="pm-window ledger" aria-label="Ledger window mockup">
+  <header class="pm-titlebar"><span class="brand-mark" aria-hidden="true"><b></b><b></b><b></b></span><span class="pm-wordmark">peter meter</span><div class="chrome-actions"><button aria-label="Pin window, mockup only">⌖</button><button aria-label="Minimize, mockup only">−</button><button aria-label="Close, mockup only">×</button></div></header>
+  <div class="pm-content"></div>
+  <footer class="pm-footer"><span>All limits · % remaining</span><span class="right"><span>Checked 03:21</span><button aria-label="Refresh, mockup only">↻</button></span></footer>
+ </article></div>
+ <p class="study-note">A small desktop instrument, closest to your terminal theme. Exact alignment and full reset dates; decorative meters disappear in the smallest view.</p>
+</section>
+<section class="study" data-design="halo">
+ <h2 class="study-heading">Halo <span>Airy &amp; tactile · 500 × 360</span></h2>
+ <div class="study-controls" aria-label="Halo preview size">
+  <button class="size-button" data-size="300,280" aria-pressed="false">Compact</button><button class="size-button" data-size="500,360" aria-pressed="true">Default</button><button class="size-button" data-size="640,400" aria-pressed="false">Roomy</button><output class="size-readout">500 × 360 px</output>
+ </div>
+ <div class="stage viz-dotted-background"><article class="pm-window halo" aria-label="Halo window mockup">
+  <header class="pm-titlebar"><span class="brand-mark" aria-hidden="true"><b></b><b></b><b></b></span><span class="pm-wordmark">peter meter</span><div class="chrome-actions"><button aria-label="Pin window, mockup only">⌖</button><button aria-label="Minimize, mockup only">−</button><button aria-label="Close, mockup only">×</button></div></header>
+  <div class="pm-content"></div>
+  <footer class="pm-footer"><span>% remaining · resets in CET</span><span class="right"><span>Checked 03:21</span><button aria-label="Refresh, mockup only">↻</button></span></footer>
+ </article></div>
+ <p class="study-note">Four gauges above, three below. More breathing room and stronger visual presence; the extra 60 px keeps the labels comfortable.</p>
+</section>
+</main>
+<script>
+(() => {
+ const root=document.getElementById('pm-studies');
+ const providers=[
+  {id:'claude',name:'Claude',compactName:'Claude',plan:'Pro · Claude Code',tinyPlan:'Pro',items:[
+   {label:'Current session',short:'Session',ledger:'Session',value:50,reset:'Today 04:10',tinyReset:'04:10',full:'31 Oct 04:10'},
+   {label:'This week',short:'Week',ledger:'This week',value:72,reset:'05 Nov 22:00',tinyReset:'05 Nov 22:00',full:'05 Nov 22:00'}]},
+  {id:'codex',name:'Codex',compactName:'Codex',plan:'Plus · ChatGPT',tinyPlan:'Plus',items:[
+   {label:'5-hour limit',short:'5-hour',ledger:'5-hour',value:76,reset:'Today 04:27',tinyReset:'04:27',full:'31 Oct 04:27'},
+   {label:'Weekly limit',short:'Week',ledger:'Weekly',value:64,reset:'06 Nov 23:27',tinyReset:'06 Nov 23:27',full:'06 Nov 23:27'}]},
+  {id:'antigravity',name:'Antigravity',compactName:'Antigrav.',plan:'Google AI Pro',tinyPlan:'AI Pro',items:[
+   {label:'Gemini · week',short:'Gemini 7d',ledger:'Gemini · 7d',value:100,reset:'07 Nov 00:09',tinyReset:'07 Nov 00:09',full:'07 Nov 00:09'},
+   {label:'Gemini · 5h',short:'Gemini 5h',ledger:'Gemini · 5h',value:60,reset:'Today 05:09',tinyReset:'05:09',full:'31 Oct 05:09'},
+   {label:'Argon · week',short:'Argon 7d',ledger:'Argon · 7d',value:32,reset:'06 Nov 23:39',tinyReset:'06 Nov 23:39',full:'06 Nov 23:39'}]}
+ ];
+ const names=p=>`<span class="provider-dot" aria-hidden="true"></span><span class="provider-name">${p.name}</span><span class="plan"><span class="long">${p.plan}</span><span class="short">${p.tinyPlan}</span></span>`;
+ const meter=(p,m)=>`<div class="bar" role="meter" aria-label="${p.name}, ${m.label}, remaining" aria-valuenow="${m.value}" aria-valuemin="0" aria-valuemax="100"><i style="--value:${m.value}%"></i></div>`;
+ const label=m=>`<span class="long">${m.label}</span><span class="short">${m.short}</span>`;
+ const reset=m=>`<span class="long">${m.reset}</span><span class="short">${m.tinyReset}</span>`;
+ root.querySelector('.ember .pm-content').innerHTML=providers.map(p=>`<section class="provider-block ${p.id}" aria-label="${p.name} subscription"><div class="provider-heading">${names(p)}</div><div class="metrics">${p.items.map(m=>`<div class="metric" data-metric="${p.id}-${m.ledger}" aria-label="${m.label}, ${m.value}% remaining, resets ${m.full} CET"><div class="metric-head"><span class="metric-label">${label(m)}</span><span class="metric-value num">${m.value}<small>%</small></span></div>${meter(p,m)}<div class="reset-label num"><span class="reset-prefix">Resets </span>${reset(m)}</div></div>`).join('')}</div></section>`).join('');
+ root.querySelector('.ledger .pm-content').innerHTML=`<table aria-label="Seven subscription limits, percentage remaining and reset time in CET"><colgroup><col><col><col class="bar-col"><col><col></colgroup><thead><tr><th>PROVIDER</th><th>WINDOW</th><th class="bar-cell"></th><th class="right-head">LEFT</th><th class="right-head">RESETS · CET</th></tr></thead>${providers.map(p=>`<tbody class="${p.id}">${p.items.map((m,i)=>`<tr data-metric="${p.id}-${m.ledger}">${i===0?`<td class="provider-cell" rowspan="${p.items.length}"><span class="provider-dot" aria-hidden="true"></span><span class="provider-name"><span class="long">${p.name}</span><span class="short">${p.compactName}</span></span><span class="plan">${p.tinyPlan}</span></td>`:''}<td>${m.ledger}</td><td class="bar-cell">${meter(p,m)}</td><td class="ledger-value num">${m.value}%</td><td class="reset-cell num">${m.full}</td></tr>`).join('')}</tbody>`).join('')}</table>`;
+ const haloGroup=p=>`<section class="provider-block ${p.id}" aria-label="${p.name} subscription"><div class="provider-heading">${names(p)}</div><div class="metrics">${p.items.map(m=>`<div class="metric" data-metric="${p.id}-${m.ledger}"><div class="dial" style="--angle:${m.value*2.8}deg" role="meter" aria-label="${p.name}, ${m.label}, remaining" aria-valuenow="${m.value}" aria-valuemin="0" aria-valuemax="100"><span class="num">${m.value}<small>%</small></span></div><div class="metric-label">${label(m)}</div><div class="reset-label num">${reset(m)}</div></div>`).join('')}</div></section>`;
+ root.querySelector('.halo .pm-content').innerHTML=`<div class="upper">${providers.slice(0,2).map(haloGroup).join('')}</div>${haloGroup(providers[2])}`;
+ for(const study of root.querySelectorAll('.study')){
+  const win=study.querySelector('.pm-window');
+  for(const button of study.querySelectorAll('[data-size]')) button.addEventListener('click',()=>{
+   const [w,h]=button.dataset.size.split(',').map(Number);
+   win.style.width=w+'px'; win.style.height=h+'px';
+   for(const peer of study.querySelectorAll('[data-size]')) peer.setAttribute('aria-pressed',String(peer===button));
+  });
+  new ResizeObserver(()=>{study.querySelector('.size-readout').textContent=Math.round(win.getBoundingClientRect().width)+' × '+Math.round(win.getBoundingClientRect().height)+' px';}).observe(win);
+ }
+ // Local layout diagnostics for this design study, with no network or account reads.
+ window.pmCheckLayouts=()=>{
+  const checks=[];
+  for(const study of root.querySelectorAll('.study')){
+   const win=study.querySelector('.pm-window'),saved=win.style.cssText;
+   for(const button of study.querySelectorAll('[data-size]')){
+    const [w,h]=button.dataset.size.split(',').map(Number); win.style.width=w+'px';win.style.height=h+'px';
+    const box=win.getBoundingClientRect();
+    const metrics=[...win.querySelectorAll('[data-metric]')];
+    const contentBox=win.querySelector('.pm-content').getBoundingClientRect();
+    const clipped=metrics.filter(el=>{const r=el.getBoundingClientRect();return r.bottom>contentBox.bottom+1||r.right>box.right||r.left<box.left||r.top<contentBox.top-1;}).length;
+    const overflowing=[...win.querySelectorAll('.metric-head,.reset-label,.provider-heading,.metric-label,.reset-cell')].filter(el=>el.scrollWidth>el.clientWidth+1).length;
+    checks.push({design:study.dataset.design,size:[Math.round(box.width),Math.round(box.height)],metrics:metrics.length,clipped,overflowing,scrollOverflow:win.scrollHeight>win.clientHeight+1});
+   }
+   win.style.cssText=saved;
+  }
+  console.log('PM_LAYOUT_CHECKS',JSON.stringify({checked:checks.length,failures:checks.filter(c=>c.metrics!==7||c.clipped||c.overflowing||c.scrollOverflow)}));return checks;
+ };
+ requestAnimationFrame(()=>requestAnimationFrame(window.pmCheckLayouts));
+})();
+</script>
+</body>
+</html>

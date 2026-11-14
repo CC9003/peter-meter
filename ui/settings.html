@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Peter Meter settings</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="settings.js"></script>
+</head>
+<body>
+  <main class="pm-window settings-window" aria-label="Peter Meter settings">
+    <header class="pm-titlebar" id="titlebar">
+      <span class="pm-wordmark">Settings</span>
+      <div class="chrome-actions"><button id="close" aria-label="Close settings" title="Close">×</button></div>
+    </header>
+    <div class="settings-content">
+      <h1>Visible limits</h1>
+      <p class="settings-description">Choose what appears in the widget.</p>
+      <div id="subscriptions"></div>
+      <div class="appearance-settings">
+        <h2>Appearance</h2>
+        <label><input id="hide-stacked-labels" type="checkbox" disabled><span>Hide subscription labels when stacked</span></label>
+        <label title="Percentages and bars show how much of each limit you have used."><input id="show-usage-used" type="checkbox" disabled><span>Show usage used</span></label>
+      </div>
+      <p id="settings-status" role="status"></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,15 @@
+.tools/
+.local/
+__pycache__/
+*.pyc
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+dist/
+
+# Local binaries (copies of the built app) and reference assets that are not part of the app
+*.exe
+*.exe.*
+theme refs/
+Thumbs.db
+desktop.ini

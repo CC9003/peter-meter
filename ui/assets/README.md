@@ -1,0 +1,1 @@
+The provider SVGs and pin icon are copied from `docs/mockups/assets/` for the desktop app. The accompanying SVG Library and Lucide licenses are included here and embedded in the executable. Full source attribution is in `docs/mockups/assets/README.md`. Provider marks render as alpha masks tinted with the exact bar accent color.
