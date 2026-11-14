@@ -1,0 +1,8 @@
+[package]
+name = "agy-desktop-harness"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+tokio = { version = "1", features = ["process", "io-util", "time", "rt-multi-thread", "macros"] }
+serde_json = "1"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_System_Pipes", "Win32_System_Threading", "Win32_System_StationsAndDesktops"] }

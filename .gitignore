@@ -13,3 +13,6 @@ dist/
 theme refs/
 Thumbs.db
 desktop.ini
+
+# Build output of standalone tools
+target/
