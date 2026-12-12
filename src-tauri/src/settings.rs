@@ -27,12 +27,12 @@ impl Default for Visibility {
             limits: [("five_hour".into(), true), ("seven_day".into(), true)].into(),
         };
         let mut antigravity = standard.clone();
-        antigravity.limits.insert("argon_seven_day".into(), true);
+        antigravity.limits.insert("argon_seven_day".into(), false);
         Self {
             claude: standard.clone(),
             codex: standard,
             antigravity,
-            hide_subscription_labels_when_stacked: false,
+            hide_subscription_labels_when_stacked: true,
             show_usage_used: false,
         }
     }
@@ -205,17 +205,25 @@ mod tests {
     use super::*;
 
     #[test]
-    fn older_settings_keep_choices_and_default_to_showing_plan_labels() {
+    fn older_settings_keep_choices_and_use_current_appearance_defaults() {
         let mut saved = serde_json::to_value(Visibility::default()).unwrap();
+        assert_eq!(saved["antigravity"]["limits"]["argon_seven_day"], false);
+        for provider in ["claude", "codex", "antigravity"] {
+            assert_eq!(saved[provider]["enabled"], true);
+            assert_eq!(saved[provider]["limits"]["five_hour"], true);
+            assert_eq!(saved[provider]["limits"]["seven_day"], true);
+        }
         saved
             .as_object_mut()
             .unwrap()
             .remove("hideSubscriptionLabelsWhenStacked");
         saved.as_object_mut().unwrap().remove("showUsageUsed");
         saved["claude"]["enabled"] = serde_json::Value::Bool(false);
+        saved["antigravity"]["limits"]["argon_seven_day"] = serde_json::Value::Bool(true);
         let restored: Visibility = serde_json::from_value(saved).unwrap();
         assert!(!restored.claude.enabled);
-        assert!(!restored.hide_subscription_labels_when_stacked);
+        assert!(restored.antigravity.limits["argon_seven_day"]);
+        assert!(restored.hide_subscription_labels_when_stacked);
         assert!(!restored.show_usage_used);
     }
 
@@ -227,7 +235,7 @@ mod tests {
             .unwrap();
         visibility.change("antigravity", None, false).unwrap();
         visibility.change("antigravity", None, true).unwrap();
-        visibility.hide_subscription_labels_when_stacked = true;
+        visibility.hide_subscription_labels_when_stacked = false;
         visibility.show_usage_used = true;
         let restored: Visibility =
             serde_json::from_slice(&serde_json::to_vec(&visibility).unwrap()).unwrap();
@@ -235,7 +243,7 @@ mod tests {
         assert!(restored.antigravity.limits["five_hour"]);
         assert!(!restored.antigravity.limits["argon_seven_day"]);
         assert!(restored.claude.enabled);
-        assert!(restored.hide_subscription_labels_when_stacked);
+        assert!(!restored.hide_subscription_labels_when_stacked);
         assert!(restored.show_usage_used);
         assert!(visibility
             .change("claude", Some("argon_seven_day"), false)

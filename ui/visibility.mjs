@@ -10,11 +10,11 @@ export function minimumHeightForRows(width, rows) {
 
 export function defaultVisibility() {
   return {
-    hideSubscriptionLabelsWhenStacked: false,
+    hideSubscriptionLabelsWhenStacked: true,
     showUsageUsed: false,
     ...Object.fromEntries(PROVIDERS.map(provider => [provider.id, {
       enabled: true,
-      limits: Object.fromEntries(provider.metrics.map(metric => [metric.key, true])),
+      limits: Object.fromEntries(provider.metrics.map(metric => [metric.key, metric.key !== "argon_seven_day"])),
     }])),
   };
 }

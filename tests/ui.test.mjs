@@ -20,7 +20,13 @@ test("narrow native windows keep the lower width and reserve height for each vis
 test("provider visibility preserves limit choices and permits an empty widget", () => {
   const visibility = defaultVisibility();
   const antigravity = PROVIDERS[2];
-  visibility.antigravity.limits.argon_seven_day = false;
+  assert.equal(visibility.hideSubscriptionLabelsWhenStacked, true);
+  assert.equal(visibility.showUsageUsed, false);
+  for (const provider of PROVIDERS) {
+    assert.equal(visibility[provider.id].enabled, true);
+    assert.deepEqual(visibleMetrics(provider, visibility).map(metric => metric.key), ["five_hour", "seven_day"]);
+  }
+  assert.equal(visibility.antigravity.limits.argon_seven_day, false);
   assert.deepEqual(visibleMetrics(antigravity, visibility).map(metric => metric.key), ["five_hour", "seven_day"]);
   visibility.antigravity.enabled = false;
   assert.deepEqual(visibleMetrics(antigravity, visibility), []);

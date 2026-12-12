@@ -25,7 +25,7 @@ Refreshes are asynchronous and independent per provider, scheduled 60 seconds af
 
 - Place a settings cog immediately left of the pushpin. It opens a small, separate Ember settings window with visible-subscription and individual-limit toggles, plus the appearance option below.
 - Use Claude, Codex, and Antigravity as the parent toggle labels. Child toggles use the main window's current full or compact metric labels, following its width even while settings stays open.
-- All subscriptions and limits start enabled. Save choices between launches. A subscription toggle preserves its child choices and disables those controls while off.
+- All subscriptions and their five-hour and weekly limits start enabled; Argon starts hidden. Save choices between launches. A subscription toggle preserves its child choices and disables those controls while off.
 - Hide a provider row when its subscription is off or all its limits are off. Shrink the native window height with fewer rows and expand when rows return, retaining the user's row sizing and window width.
 - Divide a row equally among its visible bars. In particular, hiding Argon gives the remaining two Antigravity bars the row's full width.
 - Keep settings accessible when all limits are hidden. Visibility changes do not alter Rust polling or quota freshness behavior.
@@ -38,7 +38,7 @@ Refreshes are asynchronous and independent per provider, scheduled 60 seconds af
 - Measure the actual space needed by visible labels and bars rather than use a fixed height breakpoint. Providers receive space for their own visible limit count, including Antigravity's third limit.
 - Keep a longer reset message below its bar when it cannot share the header without overlap. Wrap that message and include its height when deciding whether all bars fit.
 - Use stable spacing in the stacked layout so increasing height does not unexpectedly restore multiple columns at another height breakpoint. Recompute on resizing, visibility changes, and quota display changes; no rendering loop.
-- Appearance settings include a saved, default-off `Hide subscription labels when stacked` toggle. It hides the small plan labels (Claude Pro, ChatGPT Plus, Google AI Pro) only in the one-column layout. Provider names, logos, and limit labels remain visible; plan labels return in horizontal layouts.
+- Appearance settings include a saved, default-on `Hide subscription labels when stacked` toggle. It hides the small plan labels (Claude Pro, ChatGPT Plus, Google AI Pro) only in the one-column layout. Provider names, logos, and limit labels remain visible; plan labels return in horizontal layouts.
 
 ## Used/remaining display (requested 2026-11-02)
 
