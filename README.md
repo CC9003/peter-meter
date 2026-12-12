@@ -1,4 +1,7 @@
-# Peter Meter
+> [!NOTE]
+> this readme is pure, unreadable slop. sorry about that! i did not find the time to write it up myself yet.
+
+# peter meter
 
 A small Windows subscription usage widget built with Tauri, a Rust backend, and plain HTML/CSS/JavaScript. The Ember interface shows all seven requested quotas without scrolling.
 
