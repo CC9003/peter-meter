@@ -57,11 +57,19 @@ try {
     await setVisibility(provider, null, true);
     for (const limit of Object.keys(subscription.limits)) await setVisibility(provider, limit, true);
   }
-  await page.waitForFunction(() => document.querySelectorAll(".value").length === 7 && [...document.querySelectorAll(".value")].every(element => element.textContent !== "—"), null, { timeout: 40_000 });
+  await page.waitForFunction(() => {
+    const metrics = [...document.querySelectorAll(".metric")];
+    return metrics.length === 7 && metrics.every(metric =>
+      metric.querySelector(".value").textContent !== "—" ||
+      (metric.dataset.key === "argon_seven_day" && metric.querySelector(".reset-time").textContent === "Unavailable")
+    );
+  }, null, { timeout: 40_000 });
   const initial = await page.evaluate(() => window.__TAURI__.core.invoke("get_snapshot"));
   assert.ok(initial.every(state => state.snapshot && !state.error), JSON.stringify(initial));
-  assert.equal(initial.reduce((total, state) => total + Object.keys(state.snapshot.windows).length, 0), 7);
-  console.log("Live Rust collectors: all seven quotas received.");
+  for (const state of initial) {
+    assert.ok(state.snapshot.windows.five_hour && state.snapshot.windows.seven_day, state.provider);
+  }
+  console.log("Live Rust collectors: required quotas received for all providers.");
 
   // Exercise the reset-less local-command report without starting a session.
   const originalClaude = initial.find(state => state.provider === "claude");
@@ -378,7 +386,7 @@ try {
   console.log("Saved appearance toggle hides plan labels only while stacked; provider names and all limits stay visible.");
 
   const remainingValues = await page.evaluate(() => [...document.querySelectorAll(".metric")].map(item => ({
-    amount: Number(item.querySelector(".bar").getAttribute("aria-valuenow")),
+    amount: item.querySelector(".bar").getAttribute("aria-valuenow"),
     reset: item.querySelector(".reset-label").textContent,
     hypothetical: item.querySelector(".reset-label").title.includes("if started now"),
   })));
@@ -388,7 +396,7 @@ try {
   await usedToggle.check();
   await page.waitForFunction(() => document.getElementById("app").getAttribute("aria-label").endsWith("percentages used"));
   const usedValues = await page.evaluate(() => [...document.querySelectorAll(".metric")].map(item => ({
-    amount: Number(item.querySelector(".bar").getAttribute("aria-valuenow")),
+    amount: item.querySelector(".bar").getAttribute("aria-valuenow"),
     fill: parseFloat(item.querySelector(".bar i").style.width),
     label: item.querySelector(".bar").getAttribute("aria-label"),
     title: item.title,
@@ -396,14 +404,23 @@ try {
     value: item.querySelector(".value").textContent,
   })));
   for (const [index, used] of usedValues.entries()) {
-    assert.ok(Math.abs(remainingValues[index].amount + used.amount - 100) < 1e-8);
-    // CSS serializes percentage widths with fewer digits than JSON numbers.
-    assert.ok(Math.abs(used.fill - used.amount) < 1e-4, JSON.stringify(used));
     assert.ok(used.label.endsWith(", used"));
+    if (remainingValues[index].amount === null) {
+      assert.equal(used.amount, null);
+      assert.equal(used.value, "—");
+      assert.equal(used.fill, 0);
+      assert.equal(used.reset, remainingValues[index].reset);
+      continue;
+    }
+    const amount = Number(used.amount);
+    assert.notEqual(used.amount, null);
+    assert.ok(Math.abs(Number(remainingValues[index].amount) + amount - 100) < 1e-8);
+    // CSS serializes percentage widths with fewer digits than JSON numbers.
+    assert.ok(Math.abs(used.fill - amount) < 1e-4, JSON.stringify(used));
     assert.ok(used.title.includes("% used"));
     // A hypothetical reset rolls with the clock and may cross a minute here.
     if (!remainingValues[index].hypothetical) assert.equal(used.reset, remainingValues[index].reset);
-    assert.equal(used.value, used.amount > 0 && used.amount < 1 ? used.amount.toFixed(1) : String(Math.round(used.amount)));
+    assert.equal(used.value, amount > 0 && amount < 1 ? amount.toFixed(1) : String(Math.round(amount)));
   }
   assert.equal((await page.evaluate(() => window.__TAURI__.core.invoke("get_settings"))).visibility.showUsageUsed, true);
   for (const [width, height] of [[320, 220], [500, 500]]) {
@@ -419,10 +436,10 @@ try {
   assert.equal(await savedUsageSettings.getByRole("checkbox", { name: "Show usage used", exact: true }).isChecked(), true);
   await savedUsageSettings.getByRole("checkbox", { name: "Show usage used", exact: true }).uncheck();
   await page.waitForFunction(() => document.getElementById("app").getAttribute("aria-label").endsWith("percentages remaining"));
-  const restoredValues = await page.evaluate(() => [...document.querySelectorAll(".bar")].map(bar => Number(bar.getAttribute("aria-valuenow"))));
+  const restoredValues = await page.evaluate(() => [...document.querySelectorAll(".bar")].map(bar => bar.getAttribute("aria-valuenow")));
   assert.deepEqual(restoredValues, remainingValues.map(item => item.amount));
   await savedUsageSettings.getByRole("button", { name: "Close settings" }).click();
-  console.log("Used mode complements all seven values and fills, updates labels/tooltips, fits compact/stacked views, and saves its choice.");
+  console.log("Used mode complements available values and fills, updates labels/tooltips, fits compact/stacked views, and saves its choice.");
 
   await page.evaluate(() => window.__TAURI__.window.getCurrentWindow().setSize(new window.__TAURI__.dpi.LogicalSize(500, 300)));
   const before = await page.evaluate(() => window.__TAURI__.core.invoke("get_snapshot"));

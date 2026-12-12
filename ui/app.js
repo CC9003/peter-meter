@@ -151,7 +151,7 @@ function renderProvider(definition) {
     if (percent === null) item.bar.removeAttribute("aria-valuenow");
     else item.bar.setAttribute("aria-valuenow", String(amount));
     item.bar.setAttribute("aria-label", `${definition.name}, ${metric.label}, ${mode}`);
-    const reset = formatReset(quota, metric.weekly);
+    const reset = state?.snapshot && !quota ? "Unavailable" : formatReset(quota, metric.weekly);
     item.reset.textContent = reset;
     item.prefix.hidden = !quota || isExpired;
     item.resetLabel.title = !metric.weekly && unstartedSession(quota) ? "Reset time if started now (5-hour session)." : "";

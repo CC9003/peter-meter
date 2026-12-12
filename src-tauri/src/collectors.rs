@@ -104,8 +104,8 @@ pub fn parse_antigravity(payload: &Value, now: i64) -> Result<Snapshot, String> 
             );
         }
     }
-    if windows.len() != 3 {
-        return Err("Antigravity did not return all three requested quotas.".into());
+    if !windows.contains_key("five_hour") || !windows.contains_key("seven_day") {
+        return Err("Antigravity did not return both Gemini quota windows.".into());
     }
     Ok(Snapshot {
         provider: Provider::Antigravity,
@@ -543,8 +543,15 @@ mod tests {
     }
 
     #[test]
-    fn antigravity_requires_distinct_argon_and_zero_inference() {
-        let buckets = ["gemini-5h", "gemini-weekly", "gemini-argon-wtu-weekly"].map(|id| {
+    fn antigravity_accepts_optional_argon_and_requires_zero_inference() {
+        let buckets = [
+            "gemini-5h",
+            "gemini-weekly",
+            "3p-weekly",
+            "3p-5h",
+            "gemini-argon-wtu-weekly",
+        ]
+        .map(|id| {
             json!({
                 "id":id,"remaining_fraction":0.25,"reset_time":"2026-11-01T12:00:00Z"
             })
@@ -556,8 +563,16 @@ mod tests {
             .as_array_mut()
             .unwrap()
             .pop();
-        assert!(parse_antigravity(&value, 1).is_err());
+        let result = parse_antigravity(&value, 1).unwrap();
+        assert_eq!(result.windows.len(), 2);
+        assert!(!result.windows.contains_key("argon_seven_day"));
         value["num_turns"] = json!(1);
+        assert!(parse_antigravity(&value, 1).is_err());
+        value["num_turns"] = json!(0);
+        value["command"]["data"]["groups"][0]["buckets"]
+            .as_array_mut()
+            .unwrap()
+            .remove(0);
         assert!(parse_antigravity(&value, 1).is_err());
     }
 
