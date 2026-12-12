@@ -66,7 +66,7 @@ cargo run --manifest-path src-tauri/Cargo.toml -- --probe-once
 
 ## Original Python data-access proof
 
-This historical helper is retained for reference. The production Rust parser also handles Claude's inactive session with no reset date; the Python proof predates that case. Prefer the Rust `--probe-once` command above for current app diagnostics.
+This historical helper is retained for reference. The production Rust parser also handles Claude's inactive session with no reset date and the progress annotations added to usage rows in December 2026; the Python proof predates those cases. After a collection error, the Python report prints saved observations, which may be old. Prefer the Rust `--probe-once` command above for current app diagnostics.
 
 Requires Python 3.10+, the official Codex and Claude Code CLIs, and the official Antigravity CLI (`agy`). Sign in through each provider's own client. This project never reads authentication files or asks for subscription tokens.
 

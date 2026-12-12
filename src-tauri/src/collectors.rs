@@ -170,8 +170,10 @@ pub fn parse_claude(payload: &Value, now: i64) -> Result<Snapshot, String> {
         return Err("Claude usage is throttled or cached; waiting before retrying.".into());
     }
     static ROW: OnceLock<Regex> = OnceLock::new();
+    // Newer clients insert progress (e.g. "9m of 5h") before the reset field.
+    // Ignore that field; only the percentage and reset belong in the snapshot.
     let regex = ROW.get_or_init(|| Regex::new(
-        r"(?m)^(Current session|Current week \(all models\)):[ \t]*([\d.]+)% used(?:[ \t]*[·-][ \t]*resets ([^\r\n]+))?[ \t]*\r?$"
+        r"(?m)^(Current session|Current week \(all models\)):[ \t]*([\d.]+)% used(?:[ \t]*[·-][ \t]*(?:[^·\r\n]+?[ \t]*[·-][ \t]*)?resets ([^\r\n]+))?[ \t]*\r?$"
     ).expect("Static usage regex"));
     let mut windows = BTreeMap::new();
     for row in regex.captures_iter(text) {
@@ -455,6 +457,56 @@ mod tests {
         assert!(!serde_json::to_string(&result)
             .unwrap()
             .contains("Private session history"));
+    }
+
+    #[test]
+    fn claude_progress_annotations_do_not_hide_quota_rows() {
+        let now = Utc
+            .with_ymd_and_hms(2026, 12, 11, 17, 0, 0)
+            .unwrap()
+            .timestamp();
+        let payload = claude_payload("Current session: 3% used · 9m of 5h · resets Dec 11, 11pm (Europe/Berlin)\r\nCurrent week (all models): 8% used · day 1 of 7 · resets Dec 17, 10pm (Europe/Berlin)\r\nPrivate recommendations");
+        let result = parse_claude(&payload, now).unwrap();
+        assert_eq!(result.windows["five_hour"].remaining_percent, 97.0);
+        assert_eq!(result.windows["seven_day"].remaining_percent, 92.0);
+        assert_eq!(
+            result.windows["five_hour"].resets_at,
+            Some(
+                Utc.with_ymd_and_hms(2026, 12, 11, 22, 0, 0)
+                    .unwrap()
+                    .timestamp()
+            )
+        );
+        assert_eq!(
+            result.windows["seven_day"].resets_at,
+            Some(
+                Utc.with_ymd_and_hms(2026, 12, 17, 21, 0, 0)
+                    .unwrap()
+                    .timestamp()
+            )
+        );
+        let serialized = serde_json::to_string(&result).unwrap();
+        for unrelated in ["9m of 5h", "day 1 of 7", "Private recommendations"] {
+            assert!(!serialized.contains(unrelated));
+        }
+        for invalid in [
+            "Current session: 3% used · 9m of 5h",
+            "Current session: 3% used · 9m of 5h · resets ",
+            "Current session: 103% used · 9m of 5h · resets Dec 11, 11pm (Europe/Berlin)",
+        ] {
+            let text = format!("{invalid}\nCurrent week (all models): 8% used · day 1 of 7 · resets Dec 17, 10pm (Europe/Berlin)");
+            assert!(parse_claude(&claude_payload(&text), now).is_err());
+        }
+        for (field, value) in [
+            ("num_turns", json!(1)),
+            ("total_cost_usd", json!(0.01)),
+            ("local_command", json!("other")),
+            ("is_error", json!(true)),
+        ] {
+            let mut unsafe_payload = payload.clone();
+            unsafe_payload[field] = value;
+            assert!(parse_claude(&unsafe_payload, now).is_err());
+        }
     }
 
     #[test]
