@@ -55,12 +55,12 @@ class QuotaTests(unittest.TestCase):
 
     def test_claude_local_command_preserves_reset_timezone_without_guessing_year(self):
         envelope = {'is_error': False, 'local_command': 'usage', 'num_turns': 0, 'total_cost_usd': 0,
-                    'result': 'Current session: 50% used · resets Oct 31, 4:10am (Europe/Berlin)\n'
-                              'Current week (all models): 28% used · resets Nov 5, 10pm (Europe/Berlin)\n'
+                    'result': 'Current session: 20% used · resets Jan 10, 2pm (Europe/Berlin)\n'
+                              'Current week (all models): 40% used · resets Jan 15, 9am (Europe/Berlin)\n'
                               'Top MCP servers: private-server 99%'}
         result = probe.parse_claude_usage(envelope)
-        self.assertEqual(result['windows']['seven_day']['remainingPercent'], 72)
-        self.assertEqual(result['windows']['five_hour']['resetsText'], 'Oct 31, 4:10am (Europe/Berlin)')
+        self.assertEqual(result['windows']['seven_day']['remainingPercent'], 60)
+        self.assertEqual(result['windows']['five_hour']['resetsText'], 'Jan 10, 2pm (Europe/Berlin)')
         self.assertIsNone(result['windows']['five_hour']['resetsAt'])
         self.assertNotIn('private-server', json.dumps(result))
         envelope['result'] += '\nShowing last-known usage'

@@ -2,21 +2,21 @@
 
 Verified on Windows, 2026-10-31. Installed client versions: Claude Code 2.1.314, Codex CLI 0.166.0, Antigravity CLI 1.4.12. The Antigravity CLI was downloaded unmodified from the release manifest linked by Google's official installer and SHA512-verified.
 
-## Live evidence
+## Illustrative quota output
 
-These are actual subscription readings, not fixtures or estimates, observed at approximately **03:21 CET**. Percentages below consistently mean **remaining**. Claude and Codex return usage consumed, which the probe converts with `100 - used`; Antigravity returns remaining fractions.
+Live collection was verified on the date above. The values below are **synthetic examples**, not personal subscription readings. Percentages mean **remaining**. Claude and Codex return usage consumed, which the probe converts with `100 - used`; Antigravity returns remaining fractions.
 
-| Requested metric | Remaining at proof run | Reset shown (Europe/Berlin) |
+| Requested metric | Example remaining | Example reset (UTC) |
 | --- | ---: | --- |
-| Claude — Current session | 50% | Oct 31, 04:10 |
-| Claude — This week | 72% | Nov 5, 22:00 |
-| Codex — 5-hour limit | 93% | Oct 31, 04:27:08 |
-| Codex — Weekly limit | 99% | Nov 6, 23:27:08 |
-| Antigravity — Gemini Models weekly | 99.9648% | Nov 7, 00:09:18 |
-| Antigravity — Gemini Models five-hour | 99.8769% | Oct 31, 05:09:18 |
-| Antigravity — Gemini 4 Argon weekly | 98.8011% | Nov 6, 23:39:12 |
+| Claude - Current session | 80% | Jan 10, 14:00 |
+| Claude - This week | 60% | Jan 15, 09:00 |
+| Codex - 5-hour limit | 90% | Jan 10, 15:00 |
+| Codex - Weekly limit | 70% | Jan 16, 10:00 |
+| Antigravity - Gemini Models weekly | 85% | Jan 16, 11:00 |
+| Antigravity - Gemini Models five-hour | 75% | Jan 10, 16:00 |
+| Antigravity - Gemini 4 Argon weekly | 65% | Jan 16, 12:00 |
 
-Readings are a historical proof snapshot and will change. The quota-only JSON files under `.local/` contain the observation times. `python usage_probe.py all` obtains a new snapshot; `report` only reads saved snapshots.
+Quota-only snapshots remain local under the ignored `.local/` directory. Prefer the production Rust `--probe-once` command in the README for current diagnostics; the historical Python proof can reject newer client formats and print saved observations after a failed read.
 
 ## What was proved
 
