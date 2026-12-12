@@ -46,6 +46,12 @@ Refreshes are asynchronous and independent per provider, scheduled 60 seconds af
 - When enabled, display `100 - remaining` for every valid percentage and bar fill in all layouts. Convert before rounding. Tooltips and accessibility labels identify the selected meaning.
 - Keep collector snapshots in canonical remaining-capacity form. Changing display mode renders existing data immediately and does not trigger quota reads. Unknown and expired values remain unavailable, stale values retain their last-known status, and reset labels retain their meaning.
 
+## Jolly theme (requested 2026-12-12)
+
+- A snowy alternative to Ember: near-black background, icy text, two layers of falling snow, a drift on the title bar, frosted bottom corners, and candy-striped bars in berry (Claude), gold (Codex), and holly (Antigravity).
+- Appearance includes a saved `Jolly theme` toggle, on by default; turning it off restores Ember unchanged. Both windows follow it.
+- Snow is stepped to about 15 frames a second and holds still when Windows asks for reduced motion.
+
 ## Narrow windows (requested 2026-11-02)
 
 - Support a 224-logical-pixel minimum width in both multi-column and stacked layouts, equivalent to 336 physical pixels at 150% Windows scaling.

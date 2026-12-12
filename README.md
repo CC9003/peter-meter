@@ -25,6 +25,8 @@ The cog to the left of the pushpin opens a small settings window. Toggle entire 
 
 Under Appearance, **Hide subscription labels when stacked** is enabled by default to hide plan names such as Claude Pro only in the one-column layout. Provider names stay visible, and plan names return when the bars switch back to columns. This option is saved between launches. New settings enable every subscription and its five-hour and weekly limits, with Argon hidden by default. Existing saved choices are preserved.
 
+**Settings → Appearance → Jolly theme** (on by default) switches between a snowy holiday look and the original Ember look.
+
 Visibility and appearance preferences are stored in `settings.json` under the app's Windows configuration directory (`%APPDATA%/com.mircowuffwuff.peter-meter/`). Hiding limits changes their display; automatic quota collection continues for ticked subscriptions only; an unticked subscription's client is not launched at all. Autostart, tray integration, and an installer remain deferred. This project does not extract credentials, call private quota endpoints, or generate model work for its reads. Each provider's unmodified client handles its own authentication.
 
 ### Build and develop

@@ -61,6 +61,7 @@ function updateLayout() {
 function renderVisibility() {
   document.getElementById("app").setAttribute("aria-label", `Subscription usage limits, percentages ${visibility.showUsageUsed ? "used" : "remaining"}`);
   document.getElementById("app").classList.toggle("hide-stacked-subscription-labels", visibility.hideSubscriptionLabelsWhenStacked === true);
+  document.getElementById("app").classList.toggle("jolly", visibility.jollyTheme === true);
   let rows = 0;
   for (const provider of PROVIDERS) {
     const view = providerElements.get(provider.id);

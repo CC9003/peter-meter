@@ -12,6 +12,7 @@ export function defaultVisibility() {
   return {
     hideSubscriptionLabelsWhenStacked: true,
     showUsageUsed: false,
+    jollyTheme: true,
     ...Object.fromEntries(PROVIDERS.map(provider => [provider.id, {
       enabled: true,
       limits: Object.fromEntries(provider.metrics.map(metric => [metric.key, metric.key !== "argon_seven_day"])),

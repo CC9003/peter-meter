@@ -199,7 +199,7 @@ try {
 
   const settings = await openSettings();
   const visibilityLayouts = [];
-  assert.equal(await settings.getByRole("checkbox").count(), 12);
+  assert.equal(await settings.getByRole("checkbox").count(), 13);
   assert.equal(await settings.evaluate(() => document.querySelector(".settings-content").getBoundingClientRect().bottom <= innerHeight), true);
   const argon = settings.locator("input[data-provider='antigravity'][data-limit='argon_seven_day']");
   const antigravity = settings.getByRole("checkbox", { name: "Antigravity", exact: true });
@@ -274,7 +274,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".provider-block:not([hidden])").length === 3 && Math.abs(innerHeight - 400) <= 1);
   await Promise.all([settings.waitForEvent("close"), settings.getByRole("button", { name: "Close settings" }).click()]);
   const reopened = await openSettings();
-  assert.equal(await reopened.getByRole("checkbox", { checked: true }).count(), 10);
+  assert.equal(await reopened.getByRole("checkbox", { checked: true }).count(), originalVisibility.jollyTheme ? 11 : 10);
   await reopened.getByRole("button", { name: "Close settings" }).click();
   console.log("Native settings toggles, responsive labels, empty state, and reopening passed.");
 

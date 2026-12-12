@@ -25,6 +25,10 @@ function render(visibility) {
   const showUsed = document.getElementById("show-usage-used");
   showUsed.checked = visibility.showUsageUsed === true;
   showUsed.disabled = false;
+  const jolly = document.getElementById("jolly-theme");
+  jolly.checked = visibility.jollyTheme === true;
+  jolly.disabled = false;
+  document.querySelector(".pm-window").classList.toggle("jolly", jolly.checked);
   for (const provider of PROVIDERS) {
     const subscription = visibility[provider.id];
     for (const input of controls.get(provider.id).querySelectorAll("input")) {
@@ -73,6 +77,9 @@ async function start() {
       args = { hidden: input.checked };
     } else if (input.id === "show-usage-used") {
       command = "set_show_usage_used";
+      args = { enabled: input.checked };
+    } else if (input.id === "jolly-theme") {
+      command = "set_jolly_theme";
       args = { enabled: input.checked };
     }
     // Keep rapid clicks in order; each command changes a single setting.

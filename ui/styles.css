@@ -158,3 +158,50 @@ button:focus-visible { outline: 1px solid var(--pm-gold); outline-offset: -2px; 
   .pm-window:not(.stacked) .metric > .reset-label { white-space: normal; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+
+/* Jolly theme: a snowy night. Art is original, in assets/snow-*.svg and frost-*.svg. */
+.pm-window.jolly {
+  --pm-bg: #0a0a0e;
+  --pm-track: #24272f;
+  --pm-line: #2d313b;
+  --pm-text: #e8eef7;
+  --pm-muted: #b9c4d2;
+  --pm-subtle: #8a95a5;
+  --pm-copper: #e8564d; /* berry */
+  --pm-olive: #4fb477;  /* holly */
+  --pm-gold: #f2c45a;   /* star */
+  color: var(--pm-text);
+  background:
+    url("assets/frost-right.svg") right bottom / 180px 90px no-repeat,
+    url("assets/frost-left.svg") left bottom / 180px 90px no-repeat,
+    var(--pm-bg);
+}
+/* The drift rests on the title bar's lower edge. */
+.jolly .pm-titlebar { position: relative; }
+.jolly .pm-titlebar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 8px;
+  background: url("assets/snow-drift.svg") left bottom / 240px 8px repeat-x;
+  pointer-events: none;
+}
+/* Two layers of falling snow. Each moves exactly one 240px tile, so the loop has no seam.
+   Stepped timing keeps an always-open widget at about 15 frames a second. */
+.pm-window.jolly::before, .pm-window.jolly::after {
+  content: ""; position: absolute; z-index: 5; left: 0; right: 0; top: -240px; bottom: 0;
+  background: url("assets/snow-far.svg") 0 0 / 240px 240px repeat;
+  animation: snowfall 24s steps(360) infinite;
+  pointer-events: none;
+}
+.pm-window.jolly::after {
+  background-image: url("assets/snow-near.svg");
+  animation-duration: 14s; animation-timing-function: steps(210);
+}
+@keyframes snowfall { to { transform: translateY(240px); } }
+.jolly .bar { height: 4px; }
+.jolly .bar i {
+  background: repeating-linear-gradient(-45deg,
+    var(--meter-color) 0 5px,
+    color-mix(in srgb, var(--meter-color) 45%, white) 5px 8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-window.jolly::before, .pm-window.jolly::after { animation: none; top: 0; }
+}

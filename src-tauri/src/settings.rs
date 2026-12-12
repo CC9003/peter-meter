@@ -18,6 +18,8 @@ pub struct Visibility {
     pub hide_subscription_labels_when_stacked: bool,
     #[serde(rename = "showUsageUsed")]
     pub show_usage_used: bool,
+    #[serde(rename = "jollyTheme")]
+    pub jolly_theme: bool,
 }
 
 impl Default for Visibility {
@@ -34,6 +36,7 @@ impl Default for Visibility {
             antigravity,
             hide_subscription_labels_when_stacked: true,
             show_usage_used: false,
+            jolly_theme: true,
         }
     }
 }
@@ -175,6 +178,18 @@ pub fn set_show_usage_used(
     })
 }
 
+#[tauri::command]
+pub fn set_jolly_theme(
+    app: AppHandle,
+    store: State<'_, SettingsStore>,
+    enabled: bool,
+) -> Result<Visibility, String> {
+    store.update(&app, |next| {
+        next.jolly_theme = enabled;
+        Ok(())
+    })
+}
+
 // Create WebView2 off the Windows UI thread to avoid a synchronous IPC deadlock.
 #[tauri::command]
 pub async fn open_settings(app: AppHandle) -> Result<(), String> {
@@ -187,7 +202,7 @@ pub async fn open_settings(app: AppHandle) -> Result<(), String> {
         .ok_or("Main window unavailable")?;
     WebviewWindowBuilder::new(&app, "settings", WebviewUrl::App("settings.html".into()))
         .title("Peter Meter settings")
-        .inner_size(320.0, 500.0)
+        .inner_size(320.0, 525.0)
         .resizable(false)
         .decorations(false)
         .background_color(tauri::webview::Color(18, 10, 6, 255))
@@ -218,6 +233,7 @@ mod tests {
             .unwrap()
             .remove("hideSubscriptionLabelsWhenStacked");
         saved.as_object_mut().unwrap().remove("showUsageUsed");
+        saved.as_object_mut().unwrap().remove("jollyTheme");
         saved["claude"]["enabled"] = serde_json::Value::Bool(false);
         saved["antigravity"]["limits"]["argon_seven_day"] = serde_json::Value::Bool(true);
         let restored: Visibility = serde_json::from_value(saved).unwrap();
@@ -225,6 +241,7 @@ mod tests {
         assert!(restored.antigravity.limits["argon_seven_day"]);
         assert!(restored.hide_subscription_labels_when_stacked);
         assert!(!restored.show_usage_used);
+        assert!(restored.jolly_theme);
     }
 
     #[test]

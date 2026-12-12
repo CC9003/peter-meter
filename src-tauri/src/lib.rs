@@ -68,6 +68,7 @@ pub fn run() {
             settings::set_visibility,
             settings::set_stacked_labels_hidden,
             settings::set_show_usage_used,
+            settings::set_jolly_theme,
             settings::open_settings
         ])
         .setup(move |app| {
